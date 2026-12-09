@@ -3,10 +3,9 @@
 const assert = require('assert');
 const execa = require('execa');
 const { join } = require('path');
-const fetch = require('node-fetch');
 const { copyFileSync, chmodSync, existsSync, mkdirSync } = require('fs');
 const Installer = require('../installer');
-const { platform } = require('../common');
+const { platform, fetchGitHubAPI } = require('../common');
 
 const binaryName = platform.startsWith('win') ? 'boa.exe' : 'boa';
 
@@ -51,10 +50,9 @@ class BoaInstaller extends Installer {
       // Boa has nightly releases under the 'nightly' tag on GitHub, which are
       // updated instead of making a new release for each one. Tag the version
       // with the time the tag was last updated.
-      return fetch(
+      return fetchGitHubAPI(
         'https://api.github.com/repos/boa-dev/boa/releases/tags/nightly',
       )
-        .then((r) => r.json())
         .then((r) => `nightly-${r.updated_at}`);
     }
     return version;
