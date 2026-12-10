@@ -1,10 +1,9 @@
 'use strict';
 
 const assert = require('assert');
-const fetch = require('node-fetch');
 const execa = require('execa');
 const Installer = require('../installer');
-const { platform, unzip } = require('../common');
+const { platform, unzip, fetchGitHubAPI } = require('../common');
 
 function getFilename() {
   switch (platform) {
@@ -32,10 +31,9 @@ class XSInstaller extends Installer {
 
   static async resolveVersion(version) {
     if (version === 'latest') {
-      const body = await fetch(
+      const body = await fetchGitHubAPI(
         'https://api.github.com/repos/Moddable-OpenSource/moddable/releases',
-      )
-        .then((r) => r.json());
+      );
       return body.find((b) => !b.prerelease).tag_name;
     }
     return version;

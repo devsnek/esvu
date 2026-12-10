@@ -15,6 +15,20 @@ directory. You will need to add esvu's bin to your `PATH`, for example
 You may override the path entirely by setting the `ESVU_PATH` environment
 variable.
 
+Some engines (GraalJS, XS, Boa) are resolved using the GitHub API, which has a
+low rate limit for unauthenticated requests. If you hit the limit, set the
+`GITHUB_TOKEN` environment variable to a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+and esvu will use it to authenticate those requests. The token doesn't need any
+scopes or permissions.
+
+GitHub Actions automatically have a token you can pass along:
+
+```yaml
+- run: esvu install graaljs
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
 ## Usage
 
 The first time you run `esvu`, it will ask you which engines you wish to

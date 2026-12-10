@@ -27,3 +27,5 @@ jobs:
       - run: npm run lint
       # try to install and test all engines
       - run: node src/bin.js --engines=all
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

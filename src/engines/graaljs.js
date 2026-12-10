@@ -1,11 +1,10 @@
 'use strict';
 
-const fetch = require('node-fetch');
 const { inspect } = require('util');
 const assert = require('assert');
 const execa = require('execa');
 const Installer = require('../installer');
-const { platform, untar, unzip } = require('../common');
+const { platform, untar, unzip, fetchGitHubAPI } = require('../common');
 
 function getFilename() {
   switch (platform) {
@@ -80,10 +79,9 @@ class GraalJSInstaller extends Installer {
 
   static async resolveVersion(version) {
     if (version === 'latest') {
-      const releases = await fetch(
+      const releases = await fetchGitHubAPI(
         'https://api.github.com/repos/oracle/graaljs/releases',
-      )
-        .then((r) => r.json());
+      );
       const versions = releases
         .filter((b) => !b.prerelease)
         .map((b) => GraalJSVersion.from(b.tag_name))
@@ -98,10 +96,9 @@ class GraalJSInstaller extends Installer {
 
   async getDownloadURL(version) {
     const assetName = `graaljs-${version}-${getFilename()}${getArchiveExtension()}`;
-    const releases = await fetch(
+    const releases = await fetchGitHubAPI(
       'https://api.github.com/repos/oracle/graaljs/releases',
-    )
-      .then((r) => r.json());
+    );
     for (const release of releases) {
       // tag_name may be graal-${version} or vm-${version}
       if (GraalJSVersion.compare(release.tag_name, version) === 0) {
